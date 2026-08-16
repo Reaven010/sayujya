@@ -360,6 +360,30 @@ const Hyperspeed = ({ effectOptions = DEFAULT_EFFECT_OPTIONS }) => {
           antialias: false,
           alpha: true
         });
+        const origGetContext = this.renderer.getContext.bind(this.renderer);
+        this.renderer.getContext = function () {
+          const gl = origGetContext();
+          if (gl) {
+            if (!gl._patchedGetContextAttributes) {
+              gl._patchedGetContextAttributes = true;
+              const origGetAttrs = gl.getContextAttributes ? gl.getContextAttributes.bind(gl) : null;
+              gl.getContextAttributes = function () {
+                let attrs = null;
+                try {
+                  if (origGetAttrs) attrs = origGetAttrs();
+                } catch (e) {}
+                return attrs || { alpha: true, depth: true, stencil: true, antialias: false };
+              };
+            }
+            return gl;
+          }
+          return {
+            getContextAttributes: () => ({ alpha: true, depth: true, stencil: true, antialias: false }),
+            getExtension: () => null,
+            getParameter: () => 0,
+            createTexture: () => null,
+          };
+        };
         this.renderer.setSize(initW, initH, false);
         this.renderer.setPixelRatio(window.devicePixelRatio);
         this.composer = new EffectComposer(this.renderer);
@@ -440,6 +464,7 @@ const Hyperspeed = ({ effectOptions = DEFAULT_EFFECT_OPTIONS }) => {
       }
 
       initPasses() {
+        if (this.disposed || !this.renderer || !this.renderer.getContext()) return;
         this.renderPass = new RenderPass(this.scene, this.camera);
         this.bloomPass = new EffectPass(
           this.camera,
@@ -492,6 +517,7 @@ const Hyperspeed = ({ effectOptions = DEFAULT_EFFECT_OPTIONS }) => {
       }
 
       init() {
+        if (this.disposed) return;
         this.initPasses();
         const options = this.options;
         this.road.init();
@@ -1167,7 +1193,11 @@ const Hyperspeed = ({ effectOptions = DEFAULT_EFFECT_OPTIONS }) => {
 
     const myApp = new App(container, options);
     appRef.current = myApp;
-    myApp.loadAssets().then(myApp.init);
+    myApp.loadAssets().then(() => {
+      if (!myApp.disposed) {
+        myApp.init();
+      }
+    });
 
     return () => {
       if (appRef.current) {
