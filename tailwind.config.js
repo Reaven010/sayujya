@@ -11,8 +11,16 @@ export default {
         "surface-dim": "#0e0e0e",
         "secondary-container": "#552c9e",
         "primary-container": "#52a3ff",
+        "on-primary-container": "#002345",
         "surface-variant": "#262626",
         "secondary-dim": "#b088fe",
+        "on-secondary": "#2b0065",
+        "on-secondary-container": "#dbc7ff",
+        "tertiary": "#68d3ff",
+        "on-tertiary": "#00465b",
+        "tertiary-container": "#55c5f2",
+        "on-tertiary-container": "#003c4f",
+        "on-primary-fixed": "#000000",
         "primary-fixed-dim": "#2696fe",
         "surface": "#0e0e0e",
         "outline-variant": "#494847",
@@ -30,6 +38,12 @@ export default {
         "surface-bright": "#2c2c2c",
         "surface-container-high": "#201f1f",
         "on-background": "#ffffff"
+      },
+      borderRadius: {
+        "DEFAULT": "1rem",
+        "lg": "2rem",
+        "xl": "3rem",
+        "full": "9999px"
       },
       fontFamily: {
         "headline": ["Inter", "sans-serif"],

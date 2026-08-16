@@ -6,13 +6,9 @@
   <title>Sayujya Tiwari</title>
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <meta name="google-site-verification" content="HfAbKn1FLLcZSkJ1z6PMxQXwPFwTNl2EgRYuP5orjAs" />
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-    rel="stylesheet" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
     rel="stylesheet" />
   <script id="tailwind-config">
     tailwind.config = {
@@ -398,19 +394,21 @@
     });
 
     // ─── Page View Tracking ───
-    fetch(`${API_BASE}/analytics/pageview`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        page: window.location.pathname,
-        referrer: document.referrer || null
-      })
-    }).catch(() => { }); // Silently fail if backend is offline
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      fetch(`${API_BASE}/analytics/pageview`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          page: window.location.pathname,
+          referrer: document.referrer || null
+        })
+      }).catch(() => { });
+    }
   </script>
 
-  <script type="module" src="/src/hyperspeed-mount.jsx"></script>
-  <script type="module" src="/src/skills-mount.tsx"></script>
-  <script type="module" src="/src/projects-mount.tsx"></script>
+  <script type="module" src="./src/hyperspeed-mount.jsx"></script>
+  <script type="module" src="./src/skills-mount.tsx"></script>
+  <script type="module" src="./src/projects-mount.tsx"></script>
 </body>
 
 </html>

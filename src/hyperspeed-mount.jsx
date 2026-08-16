@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import ReactDOM from 'react-dom/client'
 import Hyperspeed from './components/Hyperspeed/Hyperspeed.jsx'
+import './index.css'
 
 function Background() {
   const hyperspeedOptions = useMemo(() => ({
