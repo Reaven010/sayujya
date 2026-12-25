@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 env:
   # Update these two values to match your Overleaf-synced GitHub repo and main .tex file
@@ -19,6 +21,8 @@ env:
 jobs:
   build-and-sync-resume:
     runs-on: ubuntu-latest
+    outputs:
+      updated: ${{ steps.commit.outputs.updated }}
     steps:
       - name: Checkout portfolio repository
         uses: actions/checkout@v4
@@ -44,13 +48,21 @@ jobs:
           cp "resume-src/${PDF_NAME}" public/resume.pdf
 
       - name: Commit updated resume.pdf if changed
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/resume.pdf
           if git diff --cached --quiet; then
+            echo "updated=false" >> "$GITHUB_OUTPUT"
             echo "Resume PDF is already up to date."
           else
             git commit -m "chore: update resume.pdf from Overleaf"
             git push
+            echo "updated=true" >> "$GITHUB_OUTPUT"
           fi
+
+  deploy-pages:
+    needs: build-and-sync-resume
+    if: needs.build-and-sync-resume.outputs.updated == 'true'
+    uses: ./.github/workflows/deploy.yml
