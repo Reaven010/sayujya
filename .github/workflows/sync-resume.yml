@@ -1,0 +1,56 @@
+name: Sync Resume from Overleaf GitHub Repo
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [resume-updated]
+  schedule:
+    # Checks for resume updates every 6 hours
+    - cron: '0 */6 * * *'
+
+permissions:
+  contents: write
+
+env:
+  # Update these two values to match your Overleaf-synced GitHub repo and main .tex file
+  RESUME_REPO: Reaven010/resume
+  TEX_FILE: main.tex
+
+jobs:
+  build-and-sync-resume:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout portfolio repository
+        uses: actions/checkout@v4
+
+      - name: Checkout Overleaf resume repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.RESUME_REPO }}
+          path: resume-src
+          # Required only if RESUME_REPO is private; safe to leave unset for public repos
+          token: ${{ secrets.RESUME_REPO_TOKEN || github.token }}
+
+      - name: Compile LaTeX resume to PDF
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: ${{ env.TEX_FILE }}
+          working_directory: resume-src
+
+      - name: Copy compiled PDF to public/resume.pdf
+        run: |
+          mkdir -p public
+          PDF_NAME="${TEX_FILE%.tex}.pdf"
+          cp "resume-src/${PDF_NAME}" public/resume.pdf
+
+      - name: Commit updated resume.pdf if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/resume.pdf
+          if git diff --cached --quiet; then
+            echo "Resume PDF is already up to date."
+          else
+            git commit -m "chore: update resume.pdf from Overleaf"
+            git push
+          fi
